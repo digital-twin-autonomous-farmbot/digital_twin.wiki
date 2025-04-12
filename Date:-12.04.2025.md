@@ -1,4 +1,4 @@
-# Date: 12.04.2025
+
 The barshrc file has been modified. The following source commands have been removed or commented out:
 
 ```bash
