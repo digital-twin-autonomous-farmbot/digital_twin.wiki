@@ -1,5 +1,3 @@
-# Work Report – May 5, 2025
-
 ## Tasks
 
 ### 1. GoPiGo3 Package Installation on Ubuntu 24.04
