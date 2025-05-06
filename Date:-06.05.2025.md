@@ -21,17 +21,24 @@ Next the docker image for jazzy desktop needed to be build on the respberry pi,
 this needed some additional steps since there wasn't a image for the arm format, which is required on a raspberry pi. 
 Therefore a Dockerfile was creadted to build a jazzy-desktop image for the raspberry pi. As a tamplet the [dockerfile](ros/jazzy/ubuntu/noble/desktop/Dockerfile) form the Repository [docker_images](https://github.com/osrf/docker_images.git) was used. 
 
-`# Use ARM64 version of the ros:jazzy-ros-base-noble image
+```Dockerfile
+# Use ARM64 version of the ros:jazzy-ros-base-noble image
 FROM arm64v8/ros:jazzy-ros-base-noble
 
 # Install ROS Jazzy Desktop
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-jazzy-desktop=0.11.0-1* \
     && rm -rf /var/lib/apt/lists/*
-`
+```
 
-`sudo docker build -t ros:jazzy-arm64-desktop .
-`
+Build command
+
+``` 
+sudo docker build -t ros:jazzy-arm64-desktop .
+```
 
 run command: 
+
+```bash
 sudo docker run -it --rm --env="DISPLAY=$DISPLAY" --env="QT_X11_NO_MITSHM=1" --volume="/tmp/.X11-unix:/tmp/.X11-unix:rw" --device=/dev/ttyUSB0 ros:jazzy-arm64-desktop
+```
