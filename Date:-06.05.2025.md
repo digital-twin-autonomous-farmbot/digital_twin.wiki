@@ -1,4 +1,4 @@
-# Create a Docker Container for the Minibit Project
+# Create a Docker Container for the Minibot Project
 
 First, the `osrf/ros:jazzy-desktop` image was pulled and run. It was then confirmed that the image is based on Ubuntu 24.04. In a test container, the setup steps from the Minibit project were installed and tested. 
 
