@@ -27,12 +27,13 @@ Both systems had Docker installed, and ROS 2 containers were started with the in
 export ROS_DOMAIN_ID=42
 export ROS_AUTOMATIC_DISCOVERY_RANGE=off
 export ROS_STATIC_PEERS=<peer-IP>
+```
 
 ### Problem Encountered
 
 Although both containers could successfully ping each other’s host machines (indicating basic IP connectivity), ROS 2 nodes failed to communicate. The root issue was that Docker Desktop on Windows does not support true host networking, and blocks UDP multicast, which is required for ROS 2’s DDS-based discovery.
 
---
+---
 
 ### Transition to Ubuntu-Based Laptop
 
@@ -56,11 +57,11 @@ This led to the decision to uninstall Docker Desktop and switch to the native Do
 
 Following the removal of Docker Desktop and the installation of native Docker Engine (following [Docker’s official Ubuntu guide](https://docs.docker.com/engine/install/ubuntu/)), the containers were launched using:
 
-`docker run -it --rm --network host ros:jazz`
+```docker run -it --rm --network host ros:jazz```
 
 With this configuration, the containers successfully:
 
-* Accessed the host's full networking stack,
+* Accessed the hosts full networking stack,
 
 * Detected and used the tailscale0 interface,
 
@@ -80,4 +81,12 @@ Tests using `ros2 run demo_nodes_cpp talker` and `listener` confirmed working in
 
 Additionally, the laptop was connected to a different network than the Raspberry Pi, to test whether the nodes in the containers would still be able to communicate with each other. The attempt was successful. Communication between the nodes was maintained via the Tailscale VPN.
 
---
+---
+
+### Next Steps
+
+* Create a docker-compose.yml file with the minibot_image and a Tailscale image (for both server and Raspberry Pi).
+
+* Run the Compose file on the server and Raspberry Pi.
+
+* Verify whether the two containers can communicate with each other.
