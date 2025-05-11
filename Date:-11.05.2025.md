@@ -58,4 +58,66 @@ This created a static identity transform, allowing RViz to interpret the incomin
 
 ### Next Steps
 
-Configure dynamic TF broadcasting from the Raspberry Pi container.
+Configure dynamic TF broadcasting from the Raspberry Pi container.(Minobot repo)
+
+---
+
+# Running Motors from Inside the Docker Container
+
+## Objective: 
+
+Enable motor control on an Arduino Mega connected to a Raspberry Pi, from within a Docker container running ROS 2 Jazzy.
+
+### Steps Taken
+
+1. Flashed Arduino Script: Used the Arduino IDE on my laptop to flash the [ROSArduinoBridge.ino](https://github.com/joshnewans/ros_arduino_bridge/blob/main/ROSArduinoBridge/ROSArduinoBridge.ino) sketch onto the Arduino Mega.
+
+2. Established Hardware Connection: 
+
+> * Connected the Arduino Mega to the Raspberry Pi via USB (serial).
+
+> * Device appeared as /dev/ttyACM0.
+
+3. Docker Container Setup:
+
+> * Started the Docker container with serial access using --device=/dev/ttyACM0.
+
+> * Mounted necessary volumes for access to the host devices.
+
+4. Initial Testing:
+
+> * Installed screen inside the container to manually test serial communication.
+
+> * Sent motor commands (e.g., m 100 100), received ok, but motors did not move.
+
+5. Repository Setup and Debugging:
+
+> * Cloned and inspected the firmware repository.
+
+> * Realized the issue was due to incorrect pin connections for the motor driver. Pin's used: 5, 6, 10 and 11
+
+6. Hardware Fix:
+
+> Corrected the motor wiring on the Arduino based on the firmware's expected pin layout.
+
+7. Validation Outside Container:
+
+> * Ran a direct screen test from the Raspberry Pi terminal (not inside Docker).
+
+> * Verified that the motors responded correctly.
+
+8. Final Test Inside Docker:
+
+> * Re-ran the test from within the Docker container on the Raspberry Pi.
+
+> * Successfully controlled motors via serial commands from inside the container.
+
+### Next Steps
+
+1. Mount camera output into the container for vision-based processing.
+
+2. Write a unified docker-compose.yml to define containers, volumes, and device access for both the Raspberry Pi and the laptop.
+
+3. Independently test motor, LiDAR, and camera functionality.
+
+4. Modify the minibot repository to enable autonomous movement using combined sensor input.
