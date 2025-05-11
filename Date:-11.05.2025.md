@@ -121,3 +121,81 @@ Enable motor control on an Arduino Mega connected to a Raspberry Pi, from within
 3. Independently test motor, LiDAR, and camera functionality.
 
 4. Modify the minibot repository to enable autonomous movement using combined sensor input.
+
+---
+# Camera Triggering from Docker Container
+
+## Objective:
+Enable the Raspberry Pi Camera Module 3 to be triggered from within a Docker container so that an image is captured and then processed (e.g., for plant analysis)
+
+### Initial Setup
+
+* The camera was confirmed to be working on the Raspberry Pi using libcamera-hello
+
+* ROS 2 is running in a Docker container on a laptop (Ubuntu 24.04)
+
+* The container uses Ubuntu 24.04 as its base image, which is not compatible with libcamera-apps
+
+* The goal is to trigger image capture from within the container
+
+### Initial Attempts and Issues
+
+1. Attempt:
+Access the camera directly from the container using `libcamera-vid` or `libcamera-jpeg`
+Not possible because `libcamera-apps` do not function inside containers based on Ubuntu 24.04 (due to missing kernel access and library compatibility issues)
+
+2. Alternative Consideration:
+Set up live-streaming (MJPEG/RTSP) from the container
+Too complex for this use case, as continuous video is not required
+
+3. Attempt:
+Use `libcamera-vid` piped into `ffmpeg` to create a file or HTTP stream
+Failed due to input format errors; `ffmpeg` could not interpret the stream from `libcamera-vid`
+
+### Final Working Solution
+Strategy:
+The camera is triggered outside the container (on the Raspberry Pi itself), and the container sends only an HTTP request to initiate the capture. The image file is saved into a mounted volume, which is directly accessible by the container.
+
+**Technical Implementation**
+
+* Created a Python REST API using Flask on the Raspberry Pi
+
+> * Located at /home/pi/camera_server.py
+
+> * Provides a /take-picture endpoint to run libcamera-jpeg
+
+> * Saves images in /home/pi/plant_images
+
+* Set up a Python virtual environment (venv) to isolate dependencies:
+
+> * python3 -m venv camera_env
+
+> * pip install flask inside the virtual environment
+
+* Flask server started with:
+
+```bash
+source ~/camera_env/bin/activate
+python3 ~/camera_server.py
+``` 
+
+→ Server available at http://192.168.1.117:5050
+
+
+### Docker container on the laptop:
+
+The container was started with network access (bridge mode is sufficient)
+
+Inside the container, the following command was used:
+
+```bash
+curl http://rawpberry_ip:5050/take-picture
+``` 
+
+This successfully triggered the camera and saved the image to /home/pi/plant_images
+
+The folder `/home/pi/plant_images` can now be mounted into the container and used as input for image analysis
+
+**The camera API was successfully tested using the Raspberry Pi’s Tailscale IP address from within the Docker container on the laptop. Communication over the Tailscale network worked as expected.**
+
+`curl http://100.72.230.30:5050/take-picture`
