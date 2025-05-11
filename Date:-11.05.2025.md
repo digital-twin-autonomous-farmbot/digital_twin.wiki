@@ -55,3 +55,7 @@ A temporary fix was implemented by manually publishing a static transform betwee
 `ros2 run tf2_ros static_transform_publisher 0 0 0 0 0 0 map laser`
 
 This created a static identity transform, allowing RViz to interpret the incoming laser scan data in the context of the map frame.
+
+### Next Steps
+
+Configure dynamic TF broadcasting from the Raspberry Pi container.
