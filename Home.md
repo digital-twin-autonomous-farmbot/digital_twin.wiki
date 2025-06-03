@@ -15,6 +15,8 @@ Each new page will represent the day the work was done in this repository.
 
 [[Date: 11.05.2025]]
 
+[[Date: 03.06.2025]]
+
 [[Date: 19.05.2025]]
 
 [[Date: 20.05.2025]]
